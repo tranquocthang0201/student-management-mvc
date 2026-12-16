@@ -4,6 +4,16 @@ Dự án minh họa mô hình **MVC thuần PHP** cho ứng dụng quản lý si
 
 > Tài liệu này hướng dẫn **tạo bộ khung thư mục và file rỗng**. Chưa bao gồm mã nguồn xử lý nghiệp vụ, cấu hình cơ sở dữ liệu hay chức năng đăng nhập/CRUD.
 
+## Chức năng bổ sung trong bản fork
+
+Trang **Danh sách sinh viên** hỗ trợ tìm theo một phần mã sinh viên, họ tên hoặc email. Từ khóa được giữ khi đổi bộ lọc lớp. Nút **Xóa từ khóa** hiện lại danh sách của lớp đang chọn.
+
+- **Model** `StudentModel::all()` kết hợp từ khóa và mã lớp trong truy vấn PDO.
+- **Controller** `StudentController::index()` đọc tham số `q` và `class_code`, gọi Model và chuyển dữ liệu sang View.
+- **View** `app/views/students/index.php` hiển thị biểu mẫu tìm kiếm và kết quả. Thanh bên giữ từ khóa khi chuyển lớp.
+
+Để chạy thử, bật Apache và MySQL trong XAMPP. Nếu chưa có dữ liệu mẫu, nhập `database/database.sql` vào MySQL. Mở thư mục `public/` của dự án qua `localhost` và đăng nhập bằng tài khoản mẫu `user1` với mật khẩu `123456`. Thử tìm `Nguyễn`, `110123001` hoặc `gmail.com`, sau đó chọn lớp `DA23TTB` để kiểm tra bộ lọc kết hợp.
+
 ## 1. Chuẩn bị
 
 - Máy tính Windows 10/11.

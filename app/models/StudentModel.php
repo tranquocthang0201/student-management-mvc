@@ -18,21 +18,33 @@ class StudentModel {
         $this->phone = $phone;
         $this->class_code = $class_code;
     }
-    public function all($class_code_filter = null) {
+    public function all($class_code_filter = null, $keyword = '') {
         $pdo = $this->db->getConnection();
         $sql = "SELECT s.*, c.class_name, m.major_name 
                 FROM students s
                 JOIN classes c ON s.class_code = c.class_code
                 JOIN majors m ON c.major_code = m.major_code";       
-        if ($class_code_filter) {
-            $sql .= " WHERE s.class_code = :class_code";
+        $conditions = [];
+        $params = [];
+        if ($class_code_filter !== null && $class_code_filter !== '') {
+            $conditions[] = 's.class_code = :class_code';
+            $params['class_code'] = $class_code_filter;
+        }
+        if ($keyword !== '') {
+            $pattern = '%' . strtr($keyword, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $conditions[] = "(s.student_id LIKE :student_id ESCAPE '!'
+                OR s.fullname LIKE :fullname ESCAPE '!'
+                OR s.email LIKE :email ESCAPE '!')";
+            $params['student_id'] = $pattern;
+            $params['fullname'] = $pattern;
+            $params['email'] = $pattern;
+        }
+        if ($conditions) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
         $sql .= " ORDER BY s.student_id DESC";
         $stmt = $pdo->prepare($sql);
-        if ($class_code_filter) {
-            $stmt->bindValue(':class_code', $class_code_filter, PDO::PARAM_STR);
-        }
-        $stmt->execute();
+        $stmt->execute($params);
         $rows = $stmt->fetchAll();
         $list = [];
         foreach ($rows as $row) {

@@ -18,8 +18,11 @@ class StudentController {
         $this->classModel = new ClassModel($this->db);
     }
     public function index() {
-        $selected_class = isset($_GET['class_code']) ? $_GET['class_code'] : null;
-        $students = $this->studentModel->all($selected_class);
+        $classCode = $_GET['class_code'] ?? '';
+        $selected_class = is_string($classCode) ? $classCode : '';
+        $query = $_GET['q'] ?? '';
+        $keyword = is_string($query) ? trim($query) : '';
+        $students = $this->studentModel->all($selected_class, $keyword);
         $classes  = $this->classModel->all();
         require_once __DIR__ . '/../views/students/index.php';
     }
