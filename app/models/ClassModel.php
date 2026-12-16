@@ -26,4 +26,45 @@ class ClassModel {
         $stmt->execute();
         return $stmt->fetch();
     }
+
+    public function create($code, $name, $majorCode) {
+        $pdo = $this->db->getConnection();
+        $stmt = $pdo->prepare('INSERT INTO classes (class_code, class_name, major_code) VALUES (:code, :name, :major)');
+        $stmt->execute(['code' => $code, 'name' => $name, 'major' => $majorCode]);
+    }
+
+    public function update($code, $name, $majorCode) {
+        $pdo = $this->db->getConnection();
+        $stmt = $pdo->prepare('UPDATE classes SET class_name = :name, major_code = :major WHERE class_code = :code');
+        $stmt->execute(['code' => $code, 'name' => $name, 'major' => $majorCode]);
+        return $stmt->rowCount() > 0 || $this->findById($code) !== false;
+    }
+
+    public function delete($code) {
+        $pdo = $this->db->getConnection();
+        $pdo->beginTransaction();
+        try {
+            // Khóa lớp trước để giao dịch khác không thể thêm sinh viên vào lớp đang xóa.
+            $stmt = $pdo->prepare('SELECT 1 FROM classes WHERE class_code = :code FOR UPDATE');
+            $stmt->execute(['code' => $code]);
+            if (!$stmt->fetchColumn()) {
+                return 'missing';
+            }
+
+            $stmt = $pdo->prepare('SELECT 1 FROM students WHERE class_code = :code LIMIT 1 FOR UPDATE');
+            $stmt->execute(['code' => $code]);
+            if ($stmt->fetchColumn()) {
+                return 'in_use';
+            }
+
+            $stmt = $pdo->prepare('DELETE FROM classes WHERE class_code = :code');
+            $stmt->execute(['code' => $code]);
+            $pdo->commit();
+            return 'deleted';
+        } finally {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+        }
+    }
 }

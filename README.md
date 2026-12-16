@@ -14,6 +14,13 @@ Trang **Danh sách sinh viên** hỗ trợ tìm theo một phần mã sinh viên
 
 Để chạy thử, bật Apache và MySQL trong XAMPP. Nếu chưa có dữ liệu mẫu, nhập `database/database.sql` vào MySQL. Mở thư mục `public/` của dự án qua `localhost` và đăng nhập bằng tài khoản mẫu `user1` với mật khẩu `123456`. Thử tìm `Nguyễn`, `110123001` hoặc `gmail.com`, sau đó chọn lớp `DA23TTB` để kiểm tra bộ lọc kết hợp.
 
+Đăng nhập bằng tài khoản mẫu `admin` với mật khẩu `123456` để dùng hai mục trên thanh điều hướng.
+
+- **Ngành đào tạo** liệt kê ngành và cho phép thêm, đổi tên hoặc xóa ngành chưa có lớp.
+- **Lớp học** liệt kê lớp theo ngành tương ứng và cho phép thêm, đổi tên, chuyển ngành hoặc xóa lớp chưa có sinh viên.
+
+Các chức năng này dùng `MajorController`, `ClassController`, hai Model tương ứng và các View trong `app/views/majors/` và `app/views/classes/`. Chúng sử dụng bảng `majors` và `classes` sẵn có trong `student_db`.
+
 ## 1. Chuẩn bị
 
 - Máy tính Windows 10/11.
